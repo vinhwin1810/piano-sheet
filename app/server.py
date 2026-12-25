@@ -315,7 +315,7 @@ def check(minute: int) -> dict:
     return {"ok": bool(pages) and paper.startswith(b"%PDF"), **dict(zip(("database", "sheet", "pdf"), took))}
 
 
-if not os.environ.get("VERCEL"):  # Vercel serves public/ by itself, before a request gets here
+if PUBLIC.is_dir():  # not on Vercel, which serves public/ by itself, before a request gets here
     @app.get("/sso-callback")
     def back_from_google():
         return FileResponse(PUBLIC / "index.html")

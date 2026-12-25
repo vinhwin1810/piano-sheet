@@ -16,13 +16,13 @@ sheets that are easy to read, and it works best on a phone.
 ## How it is built
 
 ```mermaid
-flowchart LR
+flowchart TB
   you["Phone or laptop"] <-->|"songs, sheets, PDF"| web["Website<br>FastAPI on Vercel"]
   you -->|"sound of a video"| db[("Supabase<br>songs, recordings, queue")]
-  web <--> db
-  db <-->|"next song, notes heard"| worker["Worker on a Mac<br>Transkun, Beat This!, PM2S"]
   you -.->|"Google sign-in"| clerk["Clerk"]
+  web <--> db
   web -->|"PDF"| telegram["Telegram"]
+  db <-->|"next song, notes heard"| worker["Worker on a Mac<br>Transkun, Beat This!, PM2S"]
 ```
 
 Listening to a song needs more memory and time than a free web server gives, and YouTube turns cloud servers away. So the website only
@@ -99,8 +99,9 @@ Everything fits in the free plans of Vercel, Supabase and Clerk.
    insert into private.app_keys (mark) values ('<what the line above printed>');
    ```
 
-3. **Vercel.** Import this repository and set the variables of [`.env.example`](.env.example). `ALLOWED_ACCOUNTS` also takes the SHA-256 of an
-   email. A `vercel.app` address works with a development instance of Clerk, a production instance needs a domain of your own.
+3. **Vercel.** Import this repository and set the variables of [`.env.example`](.env.example), all but `APP_URL`, which Vercel fills in by
+   itself. `ALLOWED_ACCOUNTS` also takes the SHA-256 of an email. A `vercel.app` address works with a development instance of Clerk, a
+   production instance needs a domain of your own.
 4. **The worker.** On the computer that listens, put the same `SUPABASE_URL`, `SUPABASE_KEY` and `APP_KEY` in `.env`, then:
 
    ```bash
