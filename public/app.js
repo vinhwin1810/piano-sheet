@@ -653,7 +653,6 @@ let resizeTimer, lastWidth = innerWidth;
 addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    stage?.resize();
     if (Math.abs(innerWidth - lastWidth) < 30) return; // only the address bar of a phone, coming and going
     lastWidth = innerWidth;
     for (const [canvas, notes] of covers) drawRoll(canvas, notes);
@@ -678,6 +677,7 @@ async function openPiano() {
       });
       stage.theme(theme());
       new IntersectionObserver(tend).observe($("stage"));
+      new ResizeObserver(() => stage.resize()).observe($("stage")); // Safari may get here before the style sheet has given it a size
       document.addEventListener("visibilitychange", tend);
       $("stage").classList.add("ready");
     } catch { stage = null; document.body.classList.add("no-stage"); } // no WebGL on this device
