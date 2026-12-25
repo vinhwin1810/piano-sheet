@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Piano sheet">
+<meta name="description" content="Turns a video of somebody playing the piano into sheet music that is easy to read.">
+<title>Piano sheet</title>
+<script>
+  // Runs before the first paint, so that the page does not flash in the wrong colour.
+  try {
+    const saved = localStorage.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    document.documentElement.dataset.theme = saved;
+    document.querySelector("[name=theme-color]").content = saved === "dark" ? "#0b0d10" : "#e8ebee";
+  } catch { /* the browser does not let us store anything */ }
+</script>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home" data-who="?">
+
+<svg hidden>
+  <defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20a7.4 7.4 0 0 1 14.8 0"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.6 18-3.9-7.5L3 9.6z"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M4.5 19.5h15"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-loud" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 10l5 5M21 10l-5 5"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+  </defs>
+</svg>
+
+<main id="home">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="sky">
+  <header class="top">
+    <strong data-t="app"></strong>
+    <div class="tools">
+      <button type="button" class="icon" id="open-phone" data-t-label="onPhone" hidden><svg><use href="#i-phone"/></svg></button>
+      <button type="button" class="icon lang" data-act="lang" data-t-label="toOther"></button>
+      <button type="button" class="icon" data-act="theme"><svg><use href="#i-sun"/></svg></button>
+      <button type="button" class="icon owner" id="open-account" data-t-label="account"><svg><use href="#i-person"/></svg></button>
+    </div>
+  </header>
+  <h1 data-t="headline"></h1>
+  <button type="button" id="hear"><svg><use href="#i-mute"/></svg><span data-t="music"></span></button>
+  </div>
+  <section class="front guest">
+    <button type="button" id="google" class="key">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span data-t="enter"></span>
+    </button>
+    <p id="refused" class="problem" role="alert" hidden></p>
+    <p class="hint" data-t="enterNote"></p>
+    <div id="clerk-captcha"></div>
+  </section>
+  <section class="front owner">
+    <form id="add">
+      <label class="sr" for="url" data-t="url"></label>
+      <input id="url" name="url" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" data-t-hint="urlHint">
+      <button class="key main" type="submit" data-t="go"></button>
+    </form>
+    <p class="or"><span data-t="or"></span> <label class="link" for="file" data-t="pick"></label></p>
+    <input id="file" class="sr" type="file" accept="video/*,audio/*">
+    <p id="problem" class="problem" role="alert" hidden></p>
+    <ul id="work" hidden></ul>
+    <template id="card">
+      <li>
+        <p><strong></strong><span></span></p>
+        <button type="button" class="plain again" hidden></button>
+        <button type="button" class="icon"><svg><use href="#i-close"/></svg></button>
+        <div class="bar"><i></i></div>
+      </li>
+    </template>
+  </section>
+  <section id="library" class="owner">
+    <h2 data-t="library"></h2>
+    <ul id="songs"></ul>
+    <p id="empty" data-t="empty" hidden></p>
+  </section>
+</main>
+
+<main id="song" hidden>
+  <header class="top">
+    <button id="back" class="icon" type="button" data-t-label="back"><svg><use href="#i-back"/></svg></button>
+    <div class="name">
+      <label class="sr" for="title" data-t="title"></label>
+      <input id="title" type="text" maxlength="200" autocomplete="off" enterkeyhint="done">
+      <p id="facts"></p>
+    </div>
+    <button type="button" class="key" data-export="pdf" data-t-title="pdfHint"><svg><use href="#i-down"/></svg><span>PDF</span></button>
+    <button type="button" id="telegram" class="key main" data-t-title="telegramHint"><svg><use href="#i-send"/></svg><span data-t="telegram"></span></button>
+  </header>
+
+  <div class="desk">
+    <div id="sheet" tabindex="0" data-t-label="sheet"></div>
+    <aside id="adjust" data-t-label="adjust">
+      <button type="button" class="icon shut" data-t-label="close"><svg><use href="#i-close"/></svg></button>
+      <section>
+        <h2 data-t="key"></h2>
+        <div class="step">
+          <button type="button" class="key" id="down" data-t-label="down"><svg><use href="#i-minus"/></svg></button>
+          <output id="key"></output>
+          <button type="button" class="key" id="up" data-t-label="up"><svg><use href="#i-plus"/></svg></button>
+        </div>
+        <label class="check"><span data-t="chords"></span><input type="checkbox" id="chords" role="switch" checked></label>
+      </section>
+      <section>
+        <h2 data-t="wrong"></h2>
+        <label for="time" data-t="time"></label>
+        <select id="time"></select>
+        <label for="bpm" data-t="bpm"></label>
+        <div class="row">
+          <input id="bpm" type="number" inputmode="numeric" min="25" max="320" step="1">
+          <button type="button" class="key" id="half" data-t-label="half">÷2</button>
+          <button type="button" class="key" id="double" data-t-label="double">×2</button>
+        </div>
+        <span class="label" id="shift-label" data-t="shift"></span>
+        <div class="row" role="group" aria-labelledby="shift-label">
+          <button type="button" class="key" id="earlier" data-t="earlier"></button>
+          <button type="button" class="key" id="later" data-t="later"></button>
+        </div>
+        <label for="split" data-t="split"></label>
+        <select id="split"></select>
+        <button type="button" id="reset" class="plain" data-t="reset"></button>
+      </section>
+      <section>
+        <h2 data-t="formats"></h2>
+        <div class="row">
+          <button type="button" class="key" data-export="musicxml">MusicXML</button>
+          <button type="button" class="key" data-export="mid">MIDI</button>
+        </div>
+        <button type="button" id="remove" class="plain" data-t="remove"></button>
+      </section>
+    </aside>
+  </div>
+
+  <footer id="dock">
+    <div class="track">
+      <span id="now">0:00</span>
+      <div class="seek"><canvas id="roll" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="1000" value="0" data-t-label="seek"></div>
+      <span id="end">0:00</span>
+    </div>
+    <div class="controls">
+      <fieldset>
+        <legend class="sr" data-t="voice"></legend>
+        <label><input type="radio" name="voice" value="piano" checked><span data-t="voiceSheet"></span></label>
+        <label><input type="radio" name="voice" value="original"><span data-t="voiceOriginal"></span></label>
+      </fieldset>
+      <button type="button" id="play" data-t-label="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7.5 4.6v14.8L19.6 12z"/><path class="stop" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
+      <div class="tools">
+        <button type="button" class="icon" data-act="tuning" data-t-label="adjust"><svg><use href="#i-tune"/></svg></button>
+        <button type="button" class="icon wide" data-act="lang" data-t-label="toOther"></button>
+        <button type="button" class="icon wide" data-act="theme"><svg><use href="#i-sun"/></svg></button>
+      </div>
+    </div>
+    <div id="keys" aria-hidden="true"></div>
+  </footer>
+  <div id="veil" hidden></div>
+</main>
+
+<dialog id="bot" aria-labelledby="bot-title">
+  <button type="button" class="icon shut" data-t-label="close"><svg><use href="#i-close"/></svg></button>
+  <h2 id="bot-title" data-t="botTitle"></h2>
+  <p data-t="botLead"></p>
+  <form id="bot-form">
+    <label for="token" data-t="botPaste"></label>
+    <textarea id="token" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" data-t-hint="botPasteHint"></textarea>
+    <button class="key main" type="submit" data-t="botGo"></button>
+    <p class="hint" data-t="botKept"></p>
+    <p class="hint" data-t="botNew"></p>
+  </form>
+  <div id="bot-start" hidden>
+    <div id="bot-people" hidden><h3 data-t="botWho"></h3><div></div></div>
+    <a id="bot-link" class="key main" target="_blank" rel="noopener"><svg><use href="#i-send"/></svg><span data-t="botStart"></span></a>
+    <p class="hint" id="bot-wait"></p>
+    <button type="button" id="bot-other" class="plain" data-t="botOther"></button>
+  </div>
+  <p id="bot-problem" class="problem" role="alert" hidden></p>
+</dialog>
+
+<dialog id="phone" aria-labelledby="phone-title">
+  <button type="button" class="icon shut" data-t-label="close"><svg><use href="#i-close"/></svg></button>
+  <h2 id="phone-title" data-t="phoneTitle"></h2>
+  <p id="phone-lead" data-t="phoneLead"></p>
+  <div id="qr"></div>
+  <p class="hint" data-t="phoneTip"></p>
+</dialog>
+
+<dialog id="account" aria-labelledby="account-title">
+  <button type="button" class="icon shut" data-t-label="close"><svg><use href="#i-close"/></svg></button>
+  <h2 id="account-title" data-t="account"></h2>
+  <p id="account-email"></p>
+  <div class="line"><span id="bot-now"></span><button type="button" class="key" id="bot-change"></button></div>
+  <button type="button" class="key" id="leave" data-t="leave"></button>
+</dialog>
+
+<dialog id="gone" aria-labelledby="gone-title">
+  <button type="button" class="icon shut" data-t-label="close"><svg><use href="#i-close"/></svg></button>
+  <h2 id="gone-title" data-t="removeAsk"></h2>
+  <p id="gone-lead"></p>
+  <div class="row"><button type="button" class="key no" data-t="removeNo"></button><button type="button" class="key main" id="gone-yes" data-t="removeYes"></button></div>
+</dialog>
+
+<div id="drop" data-t="drop" hidden></div>
+<p id="toast" role="status" hidden></p>
+<audio id="original" preload="none"></audio>
+<script type="module" src="app.js"></script>
+</body>
+</html>

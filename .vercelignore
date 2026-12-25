@@ -1,0 +1,21 @@
+# Everything the website does not need, and everything nobody else should see.
+.env*
+.claude
+.git
+.gitignore
+.pytest_cache
+.venv
+__pycache__
+data
+docs
+models
+supabase
+tests
+app/worker.py
+app/transcribe.py
+app/handnet.py
+pytest.ini
+README.md
+requirements-dev.txt
+requirements-worker.txt
+run.sh

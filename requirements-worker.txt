@@ -1,0 +1,9 @@
+# The computer that listens to new songs: the website's libraries and the models.
+-r requirements.txt
+beat_this @ https://github.com/CPJKU/beat_this/archive/b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c.zip
+soundfile==0.14.0
+soxr==1.2.0
+torch==2.8.0  # Transkun needs torch.jit.script, which newer versions have dropped
+torchaudio==2.8.0
+transkun==2.0.1
+yt-dlp[default]  # not pinned: YouTube changes often, and an old version stops working

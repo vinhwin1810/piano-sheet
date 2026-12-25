@@ -1,0 +1,6 @@
+# Tests, and the benchmark that compares sheets with real ones.
+-r requirements-worker.txt
+mir_eval
+music21
+pytest
+scipy
